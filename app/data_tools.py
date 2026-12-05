@@ -310,21 +310,23 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
     stops the fetcher being bounced to arbitrary hosts.
     """
     def redirect_request(self,req,fp,code,msg,headers,newurl):
-        """Allow the redirect only if the target host is docs.google.com or *.googleusercontent.com."""
-        host=urllib.parse.urlsplit(newurl).hostname or ''
-        if not (host=='docs.google.com' or host.endswith('.googleusercontent.com')):
+        """Allow the redirect only if the target uses HTTPS on docs.google.com or *.googleusercontent.com."""
+        parts=urllib.parse.urlsplit(newurl)
+        host=parts.hostname or ''
+        if parts.scheme!='https' or not (host=='docs.google.com' or host.endswith('.googleusercontent.com')):
             raise ValueError('Source redirected to a sign-in page or unsupported host. Use a public demo sheet.')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 
 
 def fetch_bytes(url, google=False):
-    """Download a URL (GET, 20 s timeout, 8 MB cap) from an allow-listed host and return (bytes, http status).
+    """Download a URL (GET, 20 s timeout, 8 MB cap) from an allow-listed HTTPS host and return (bytes, http status).
 
-    Only Google Sheets and OpenF1 hosts are permitted. HTTP errors are translated into plain-language ValueErrors so the
+    Only HTTPS Google Sheets and OpenF1 hosts are permitted. HTTP errors are translated into plain-language ValueErrors so the
     UI can show them directly (auth required, rate-limited, unreachable, HTML instead of CSV).
     """
-    host=urllib.parse.urlsplit(url).hostname
-    if host not in ['docs.google.com','api.openf1.org']:
+    parts=urllib.parse.urlsplit(url)
+    host=parts.hostname
+    if parts.scheme!='https' or host not in ['docs.google.com','api.openf1.org']:
         raise ValueError('Only Google Sheets and OpenF1 source hosts are supported.')
     opener=urllib.request.build_opener(SafeRedirect()) if google else urllib.request.build_opener()
     req=urllib.request.Request(url,headers={'User-Agent':'Relayworks-Local-Demo/1.0','Accept':'text/csv,application/json'})

@@ -79,7 +79,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('Cache-Control','no-store')
-        if filename:self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
+        if filename:
+            safe_name = ''.join(c if c.isalnum() or c in '._-' else '_' for c in Path(filename).name) or 'download'
+            self.send_header('Content-Disposition', f'attachment; filename="{safe_name}"')
         # HTML pages get a strict CSP: only same-origin scripts and connections, so injected content cannot phone home.
         if content_type.startswith('text/html'):
             self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -127,11 +129,11 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             traceback.print_exc();self.send({'error':'The local service could not complete that request. See its terminal log.'},500)
 
-    # Workplace API: /v1/<app-id>/state | settings | reset | records[/<id>]. The token comparison is a
-    # plain string compare (not constant-time), acceptable for a loopback-only demo token.
+    # Workplace API: /v1/<app-id>/state | settings | reset | records[/<id>]. Uses constant-time
+    # token comparison via secrets.compare_digest().
     def workplace(self,method,path,body):
         """Handle the destination-app API. Every call must carry the bearer token generated at startup."""
-        if self.headers.get('Authorization')!='Bearer '+self.server.token:raise Problem('A local API grant is required.',401)
+        if not secrets.compare_digest(self.headers.get('Authorization',''), 'Bearer '+self.server.token):raise Problem('A local API grant is required.',401)
         parts=path.strip('/').split('/');stores=self.server.stores
         if len(parts)<3 or parts[0]!='v1':raise Problem('Unknown endpoint.',404)
         app_id=parts[1]
