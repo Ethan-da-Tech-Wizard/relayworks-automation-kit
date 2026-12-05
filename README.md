@@ -1,5 +1,7 @@
 # Relayworks
 
+[![CI](https://github.com/Ethan-da-Tech-Wizard/relayworks-automation-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/relayworks-automation-kit/actions/workflows/ci.yml)
+
 A local automation showcase with workplace demos, spreadsheet and document imports, workflow examples, and illustrated guidebooks.
 
 **Status:** Local workflow demonstration  
@@ -43,6 +45,10 @@ python3 -m unittest discover -s tests -v
 ## Scope and current limits
 
 Examples and practice records are demonstration material. Google Sheets and OpenF1 reads require their own network access and provider terms. Optional Poppler and Tesseract are installed separately.
+
+## Live Verification Proof
+
+![Relayworks live verification](assets/live-run-screenshot.png)
 
 ## License
 
