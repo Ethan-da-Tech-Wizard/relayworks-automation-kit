@@ -9,5 +9,5 @@
     "books": "python3 scripts/build_books.py && node scripts/print_books.mjs",
     "capture": "node scripts/capture.mjs"
   },
-  "devDependencies": {"@playwright/test": "1.63.0"}
+  "devDependencies": {"@playwright/test": "1.65.2"}
 }
